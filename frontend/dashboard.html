@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus AI — Dashboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    body { background: #050510; }
+    .dash-wrapper { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 260px; background: #070714; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+    .sidebar-nav { padding: 1.5rem 1rem; flex: 1; }
+    .nav-item { padding: 0.8rem 1rem; border-radius: 8px; color: var(--muted); margin-bottom: 0.5rem; cursor: pointer; transition: var(--t); font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.8rem; }
+    .nav-item:hover { background: rgba(255,255,255,0.03); color: var(--text); }
+    .nav-item.active { background: rgba(124,58,237,0.15); color: var(--primary-light); }
+    .sidebar-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+    .user-profile { display: flex; align-items: center; gap: 0.8rem; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .user-info { font-size: 0.8rem; }
+    .user-name { font-weight: 600; color: var(--text); }
+    .user-plan { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+    
+    .main-content { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+    .header-title h1 { font-size: 1.8rem; margin-bottom: 0.2rem; }
+    .header-title p { color: var(--muted); font-size: 0.9rem; }
+    
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 1.5rem; }
+    .stat-title { color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 2rem; font-weight: 800; font-family: 'Inter', sans-serif; }
+    .stat-change { font-size: 0.8rem; color: #10b981; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.3rem; }
+    
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+    .chart-area { height: 300px; display: flex; align-items: flex-end; gap: 0.5rem; padding-top: 2rem; }
+    .activity-list { margin-top: 1.5rem; }
+    .activity-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .activity-item:last-child { border: none; }
+    .activity-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(124,58,237,0.1); color: var(--primary-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .activity-details p { font-size: 0.85rem; }
+    .activity-time { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+  </style>
+</head>
+<body>
+  
+  <div class="dash-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="nav-logo">Nexus AI</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-item active"><span>⊞</span> Overview</div>
+        <div class="nav-item"><span>⚡</span> Models & APIs</div>
+        <div class="nav-item"><span>📊</span> Analytics</div>
+        <div class="nav-item"><span>⚙️</span> Settings</div>
+        <div class="nav-item"><span>💳</span> Billing</div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar" id="user-avatar">?</div>
+          <div class="user-info">
+            <div class="user-name" id="user-name">Loading...</div>
+            <div class="user-plan" id="user-plan">PRO PLAN</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" style="width: 100%; margin-top: 1rem; padding: 0.5rem;" onclick="window.NexusAuth.logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="header">
+        <div class="header-title">
+          <h1>Welcome back</h1>
+          <p>Here's what's happening with your AI workloads today.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.85rem;">+ New Model</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="stat-title">Total Inference Requests</div>
+          <div class="stat-value">1,248,392</div>
+          <div class="stat-change">↑ 12.5% from last month</div>
+        </div>
+        <div class="card">
+          <div class="stat-title">Avg. Latency</div>
+          <div class="stat-value">42ms</div>
+          <div class="stat-change" style="color: #10b981;">↓ 8ms from last month</div>
+        </div>
+        <div class="card">
+          <div class="stat-title">Compute Cost</div>
+          <div class="stat-value">$342.50</div>
+          <div class="stat-change" style="color: #ef4444;">↑ $42.10 from last month</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Traffic Overview</h3>
+          <div class="chart-area">
+            <div class="bar" style="height: 40%; animation-delay: 0.1s;"></div>
+            <div class="bar" style="height: 60%; animation-delay: 0.2s;"></div>
+            <div class="bar" style="height: 45%; animation-delay: 0.3s;"></div>
+            <div class="bar" style="height: 80%; animation-delay: 0.4s;"></div>
+            <div class="bar" style="height: 65%; animation-delay: 0.5s;"></div>
+            <div class="bar" style="height: 90%; animation-delay: 0.6s;"></div>
+            <div class="bar" style="height: 50%; animation-delay: 0.7s;"></div>
+            <div class="bar" style="height: 75%; animation-delay: 0.8s;"></div>
+            <div class="bar" style="height: 100%; animation-delay: 0.9s;"></div>
+            <div class="bar" style="height: 85%; animation-delay: 1.0s;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon">⚡</div>
+              <div class="activity-details">
+                <p><strong>GPT-NeoX Model</strong> deployment completed successfully.</p>
+                <div class="activity-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">🔑</div>
+              <div class="activity-details">
+                <p>New API Key <strong>prod_backend_v2</strong> generated.</p>
+                <div class="activity-time">5 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">💳</div>
+              <div class="activity-details">
+                <p>Monthly invoice for <strong>$342.50</strong> paid.</p>
+                <div class="activity-time">1 day ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.NexusAuth.isLoggedIn()) {
+        window.location.href = 'index.html#login';
+        return;
+      }
+      try {
+        const res = await window.NexusAuth.getMe();
+        if (res.success) {
+          const u = res.user;
+          document.getElementById('user-name').innerText = u.name;
+          document.getElementById('user-avatar').innerText = u.name.charAt(0).toUpperCase();
+          document.getElementById('user-plan').innerText = u.plan + ' plan';
+        } else {
+          window.NexusAuth.logout();
+        }
+      } catch (err) {
+        window.NexusAuth.logout();
+      }
+    });
+  </script>
+</body>
+</html>
